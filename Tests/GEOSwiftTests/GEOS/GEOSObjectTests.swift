@@ -6,7 +6,7 @@ final class GEOSObjectTests: GEOSContextTestCase {
     func testInitWithContext() {
         let point = GEOSGeom_createEmptyPoint_r(context.handle)!
 
-        let object = GEOSObject(context: context, pointer: point)
+        let object = SC_GEOSObject(context: context, pointer: point)
 
         XCTAssertTrue(object.context === context)
         XCTAssertEqual(object.pointer, point)
@@ -27,12 +27,12 @@ final class GEOSObjectTests: GEOSContextTestCase {
             Int32(GEOS_MULTIPOINT.rawValue),
             geometriesPointer,
             UInt32(points.count))!
-        let collectionObject = GEOSObject(context: context, pointer: collection)
+        let collectionObject = SC_GEOSObject(context: context, pointer: collection)
         point1.parent = collectionObject
         point2.parent = collectionObject
         let point = GEOSGetGeometryN_r(collectionObject.context.handle, collectionObject.pointer, 1)!
 
-        let object = GEOSObject(parent: collectionObject, pointer: point)
+        let object = SC_GEOSObject(parent: collectionObject, pointer: point)
 
         XCTAssertTrue(object.context === context)
         XCTAssertEqual(object.pointer, point)

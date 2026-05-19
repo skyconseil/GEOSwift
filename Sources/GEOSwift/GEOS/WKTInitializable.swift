@@ -9,8 +9,8 @@ protocol WKTInitializableInternal: WKTInitializable, GEOSObjectInitializable {}
 
 extension WKTInitializableInternal {
     public init(wkt: String) throws {
-        let context = try GEOSContext()
-        let reader = try WKTReader(context: context)
+        let context = try SC_GEOSContext()
+        let reader = try SC_WKTReader(context: context)
         try self.init(geosObject: try reader.read(wkt))
     }
 }
@@ -25,11 +25,11 @@ extension MultiPolygon: WKTInitializable, WKTInitializableInternal {}
 extension GeometryCollection: WKTInitializable, WKTInitializableInternal {}
 extension Geometry: WKTInitializable, WKTInitializableInternal {}
 
-private final class WKTReader {
-    private let context: GEOSContext
+private final class SC_WKTReader {
+    private let context: SC_GEOSContext
     private let reader: OpaquePointer
 
-    init(context: GEOSContext) throws {
+    init(context: SC_GEOSContext) throws {
         guard let reader = GEOSWKTReader_create_r(context.handle) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
@@ -41,11 +41,11 @@ private final class WKTReader {
         GEOSWKTReader_destroy_r(context.handle, reader)
     }
 
-    func read(_ wkt: String) throws -> GEOSObject {
+    func read(_ wkt: String) throws -> SC_GEOSObject {
         guard let geometryPointer = wkt.withCString({
             GEOSWKTReader_read_r(context.handle, reader, $0) }) else {
                 throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return GEOSObject(context: context, pointer: geometryPointer)
+        return SC_GEOSObject(context: context, pointer: geometryPointer)
     }
 }

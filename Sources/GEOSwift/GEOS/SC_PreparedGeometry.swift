@@ -1,12 +1,12 @@
 import geos
 
 /// A prepared geometry. Unlike most of GEOSwift, this type is not thread safe.
-public final class PreparedGeometry {
-    let context: GEOSContext
-    private let base: GEOSObject
+public final class SC_PreparedGeometry {
+    let context: SC_GEOSContext
+    private let base: SC_GEOSObject
     let pointer: OpaquePointer
 
-    init(context: GEOSContext, base: GEOSObject) throws {
+    init(context: SC_GEOSContext, base: SC_GEOSObject) throws {
         self.context = context
         self.base = base
         guard let pointer = GEOSPrepare_r(context.handle, base.pointer) else {

@@ -3,12 +3,12 @@ import XCTest
 
 class GEOSContextTestCase: XCTestCase {
 
-    var context: GEOSContext!
+    var context: SC_GEOSContext!
 
     override func setUp() {
         super.setUp()
         do {
-            context = try GEOSContext()
+            context = try SC_GEOSContext()
         } catch {
             continueAfterFailure = false
             XCTFail("Unable to create context: \(error)")

@@ -22,8 +22,8 @@ protocol WKTConvertibleInternal: WKTConvertible, GEOSObjectConvertible {}
 
 extension WKTConvertibleInternal {
     public func wkt() throws -> String {
-        let context = try GEOSContext()
-        let writer = try WKTWriter(
+        let context = try SC_GEOSContext()
+        let writer = try SC_WKTWriter(
             context: context,
             trim: .geosDefault,
             roundingPrecision: .geosDefault)
@@ -31,8 +31,8 @@ extension WKTConvertibleInternal {
     }
 
     public func wkt(trim: Bool, roundingPrecision: Int32) throws -> String {
-        let context = try GEOSContext()
-        let writer = try WKTWriter(
+        let context = try SC_GEOSContext()
+        let writer = try SC_WKTWriter(
             context: context,
             trim: .custom(trim),
             roundingPrecision: .custom(roundingPrecision))
@@ -50,12 +50,12 @@ extension MultiPolygon: WKTConvertible, WKTConvertibleInternal {}
 extension GeometryCollection: WKTConvertible, WKTConvertibleInternal {}
 extension Geometry: WKTConvertible, WKTConvertibleInternal {}
 
-private final class WKTWriter {
-    private let context: GEOSContext
+private final class SC_WKTWriter {
+    private let context: SC_GEOSContext
     private let writer: OpaquePointer
 
     init(
-        context: GEOSContext,
+        context: SC_GEOSContext,
         trim: Trim,
         roundingPrecision: RoundingPrecision
     ) throws {

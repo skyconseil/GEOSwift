@@ -1,6 +1,6 @@
 import geos
 
-func makeGeometries<T>(geometry: GEOSObject) throws -> [T] where T: GEOSObjectInitializable {
+func makeGeometries<T>(geometry: SC_GEOSObject) throws -> [T] where T: GEOSObjectInitializable {
     let numGeometries = GEOSGetNumGeometries_r(geometry.context.handle, geometry.pointer)
     guard numGeometries >= 0 else {
         throw GEOSError.libraryError(errorMessages: geometry.context.errors)
@@ -10,11 +10,11 @@ func makeGeometries<T>(geometry: GEOSObject) throws -> [T] where T: GEOSObjectIn
         guard let pointer = GEOSGetGeometryN_r(geometry.context.handle, geometry.pointer, index) else {
             throw GEOSError.libraryError(errorMessages: geometry.context.errors)
         }
-        return try T(geosObject: GEOSObject(parent: geometry, pointer: pointer))
+        return try T(geosObject: SC_GEOSObject(parent: geometry, pointer: pointer))
     }
 }
 
-func makePoints(from geometry: GEOSObject) throws -> [Point] {
+func makePoints(from geometry: SC_GEOSObject) throws -> [Point] {
     guard let sequence = GEOSGeom_getCoordSeq_r(geometry.context.handle, geometry.pointer) else {
         throw GEOSError.libraryError(errorMessages: geometry.context.errors)
     }
@@ -34,7 +34,7 @@ func makePoints(from geometry: GEOSObject) throws -> [Point] {
     }
 }
 
-func makeCoordinateSequence(with context: GEOSContext, points: [Point]) throws -> OpaquePointer {
+func makeCoordinateSequence(with context: SC_GEOSContext, points: [Point]) throws -> OpaquePointer {
     guard let sequence = GEOSCoordSeq_create_r(context.handle, UInt32(points.count), 2) else {
         throw GEOSError.libraryError(errorMessages: context.errors)
     }
@@ -49,23 +49,23 @@ func makeCoordinateSequence(with context: GEOSContext, points: [Point]) throws -
 }
 
 func makeGEOSObject(
-    with context: GEOSContext,
+    with context: SC_GEOSContext,
     points: [Point],
-    factory: (GEOSContext, OpaquePointer) -> OpaquePointer?
-) throws -> GEOSObject {
+    factory: (SC_GEOSContext, OpaquePointer) -> OpaquePointer?
+) throws -> SC_GEOSObject {
     let sequence = try makeCoordinateSequence(with: context, points: points)
     guard let geometry = factory(context, sequence) else {
         GEOSCoordSeq_destroy_r(context.handle, sequence)
         throw GEOSError.libraryError(errorMessages: context.errors)
     }
-    return GEOSObject(context: context, pointer: geometry)
+    return SC_GEOSObject(context: context, pointer: geometry)
 }
 
 func makeGEOSCollection(
-    with context: GEOSContext,
+    with context: SC_GEOSContext,
     geometries: [GEOSObjectConvertible],
     type: GEOSGeomTypes
-) throws -> GEOSObject {
+) throws -> SC_GEOSObject {
     let geosObjects = try geometries.map { try $0.geosObject(with: context) }
     let geosPointersArray = UnsafeMutablePointer<OpaquePointer?>.allocate(capacity: geosObjects.count)
     defer { geosPointersArray.deallocate() }
@@ -79,7 +79,7 @@ func makeGEOSCollection(
     // upon success, geosObjects' pointees are now owned by the collection
     // it's essential to set their parent properties so that they do not
     // destory their pointees upon deinit.
-    let collection = GEOSObject(context: context, pointer: collectionPointer)
+    let collection = SC_GEOSObject(context: context, pointer: collectionPointer)
     geosObjects.forEach { $0.parent = collection }
     return collection
 }

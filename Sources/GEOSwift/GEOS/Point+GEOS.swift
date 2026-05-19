@@ -1,7 +1,7 @@
 import geos
 
 extension Point: GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws {
+    init(geosObject: SC_GEOSObject) throws {
         guard case .some(.point) = geosObject.type else {
             throw GEOSError.typeMismatch(actual: geosObject.type, expected: .point)
         }
@@ -26,7 +26,7 @@ extension Point: GEOSObjectInitializable {
 }
 
 extension Point: GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject {
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject {
         try makeGEOSObject(with: context, points: [self]) { (context, sequence) in
             GEOSGeom_createPoint_r(context.handle, sequence)
         }

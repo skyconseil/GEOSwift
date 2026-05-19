@@ -9,8 +9,8 @@ protocol WKBInitializableInternal: WKBInitializable, GEOSObjectInitializable {}
 
 extension WKBInitializableInternal {
     public init(wkb: Data) throws {
-        let context = try GEOSContext()
-        let reader = try WKBReader(context: context)
+        let context = try SC_GEOSContext()
+        let reader = try SC_WKBReader(context: context)
         try self.init(geosObject: try reader.read(wkb))
     }
 }
@@ -25,11 +25,11 @@ extension MultiPolygon: WKBInitializable, WKBInitializableInternal {}
 extension GeometryCollection: WKBInitializable, WKBInitializableInternal {}
 extension Geometry: WKBInitializable, WKBInitializableInternal {}
 
-private final class WKBReader {
-    private let context: GEOSContext
+private final class SC_WKBReader {
+    private let context: SC_GEOSContext
     private let reader: OpaquePointer
 
-    init(context: GEOSContext) throws {
+    init(context: SC_GEOSContext) throws {
         guard let reader = GEOSWKBReader_create_r(context.handle) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
@@ -41,7 +41,7 @@ private final class WKBReader {
         GEOSWKBReader_destroy_r(context.handle, reader)
     }
 
-    func read(_ wkb: Data) throws -> GEOSObject {
+    func read(_ wkb: Data) throws -> SC_GEOSObject {
         let pointer = try wkb.withUnsafeBytes { (unsafeRawBufferPointer) -> OpaquePointer in
             guard let unsafePointer = unsafeRawBufferPointer.baseAddress?
                 .bindMemory(to: UInt8.self, capacity: unsafeRawBufferPointer.count) else {
@@ -53,6 +53,6 @@ private final class WKBReader {
             }
             return pointer
         }
-        return GEOSObject(context: context, pointer: pointer)
+        return SC_GEOSObject(context: context, pointer: pointer)
     }
 }

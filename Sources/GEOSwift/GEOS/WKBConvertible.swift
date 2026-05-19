@@ -9,8 +9,8 @@ protocol WKBConvertibleInternal: WKBConvertible, GEOSObjectConvertible {}
 
 extension WKBConvertibleInternal {
     public func wkb() throws -> Data {
-        let context = try GEOSContext()
-        let writer = try WKBWriter(context: context)
+        let context = try SC_GEOSContext()
+        let writer = try SC_WKBWriter(context: context)
         return try writer.write(self)
     }
 }
@@ -25,11 +25,11 @@ extension MultiPolygon: WKBConvertible, WKBConvertibleInternal {}
 extension GeometryCollection: WKBConvertible, WKBConvertibleInternal {}
 extension Geometry: WKBConvertible, WKBConvertibleInternal {}
 
-private final class WKBWriter {
-    private let context: GEOSContext
+private final class SC_WKBWriter {
+    private let context: SC_GEOSContext
     private let writer: OpaquePointer
 
-    init(context: GEOSContext) throws {
+    init(context: SC_GEOSContext) throws {
         guard let writer = GEOSWKBWriter_create_r(context.handle) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }

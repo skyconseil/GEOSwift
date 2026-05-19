@@ -1,7 +1,7 @@
 import geos
 
 extension Polygon.LinearRing: GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws {
+    init(geosObject: SC_GEOSObject) throws {
         guard case .some(.linearRing) = geosObject.type else {
             throw GEOSError.typeMismatch(actual: geosObject.type, expected: .linearRing)
         }
@@ -10,7 +10,7 @@ extension Polygon.LinearRing: GEOSObjectInitializable {
 }
 
 extension Polygon.LinearRing: GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject {
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject {
         try makeGEOSObject(with: context, points: points) { (context, sequence) in
             GEOSGeom_createLinearRing_r(context.handle, sequence)
         }
@@ -18,7 +18,7 @@ extension Polygon.LinearRing: GEOSObjectConvertible {
 }
 
 extension Polygon: GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws {
+    init(geosObject: SC_GEOSObject) throws {
         guard case .some(.polygon) = geosObject.type else {
             throw GEOSError.typeMismatch(actual: geosObject.type, expected: .polygon)
         }
@@ -26,7 +26,7 @@ extension Polygon: GEOSObjectInitializable {
         guard let exteriorRing = GEOSGetExteriorRing_r(geosObject.context.handle, geosObject.pointer) else {
             throw GEOSError.libraryError(errorMessages: geosObject.context.errors)
         }
-        let exteriorRingObject = GEOSObject(parent: geosObject, pointer: exteriorRing)
+        let exteriorRingObject = SC_GEOSObject(parent: geosObject, pointer: exteriorRing)
         let exterior = try LinearRing(geosObject: exteriorRingObject)
         // returns -1 on exception
         let numInteriorRings = GEOSGetNumInteriorRings_r(geosObject.context.handle, geosObject.pointer)
@@ -39,7 +39,7 @@ extension Polygon: GEOSObjectInitializable {
                 geosObject.context.handle, geosObject.pointer, index) else {
                     throw GEOSError.libraryError(errorMessages: geosObject.context.errors)
             }
-            let interiorRingObject = GEOSObject(parent: geosObject, pointer: interiorRing)
+            let interiorRingObject = SC_GEOSObject(parent: geosObject, pointer: interiorRing)
             return try LinearRing(geosObject: interiorRingObject)
         }
         self.init(exterior: exterior, holes: holes)
@@ -47,7 +47,7 @@ extension Polygon: GEOSObjectInitializable {
 }
 
 extension Polygon: GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject {
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject {
         let exterior = try self.exterior.geosObject(with: context)
         let holes = try self.holes.map { try $0.geosObject(with: context) }
         let holesArray = UnsafeMutablePointer<OpaquePointer?>.allocate(capacity: holes.count)
@@ -62,7 +62,7 @@ extension Polygon: GEOSObjectConvertible {
         // upon success, exterior and holes are now owned by the polygon
         // it's essential to set their parent properties so that they
         // do not destory their geometries upon deinit.
-        let polygon = GEOSObject(context: context, pointer: polygonPointer)
+        let polygon = SC_GEOSObject(context: context, pointer: polygonPointer)
         exterior.parent = polygon
         holes.forEach { $0.parent = polygon }
         return polygon

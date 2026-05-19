@@ -1,7 +1,7 @@
 import geos
 
 extension LineString: GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws {
+    init(geosObject: SC_GEOSObject) throws {
         guard case .some(.lineString) = geosObject.type else {
             throw GEOSError.typeMismatch(actual: geosObject.type, expected: .lineString)
         }
@@ -10,7 +10,7 @@ extension LineString: GEOSObjectInitializable {
 }
 
 extension LineString: GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject {
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject {
         try makeGEOSObject(with: context, points: points) { (context, sequence) in
             GEOSGeom_createLineString_r(context.handle, sequence)
         }

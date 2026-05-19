@@ -1,5 +1,5 @@
 extension Geometry: GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws {
+    init(geosObject: SC_GEOSObject) throws {
         guard let type = geosObject.type else {
             throw GEOSError.libraryError(errorMessages: geosObject.context.errors)
         }
@@ -25,7 +25,7 @@ extension Geometry: GEOSObjectInitializable {
 }
 
 extension Geometry: GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject {
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject {
         switch self {
         case let .point(point):
             return try point.geosObject(with: context)

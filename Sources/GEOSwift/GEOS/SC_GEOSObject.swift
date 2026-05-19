@@ -12,29 +12,29 @@ public enum GEOSObjectType: Hashable, Sendable {
 }
 
 protocol GEOSObjectInitializable {
-    init(geosObject: GEOSObject) throws
+    init(geosObject: SC_GEOSObject) throws
 }
 
 protocol GEOSObjectConvertible {
-    func geosObject(with context: GEOSContext) throws -> GEOSObject
+    func geosObject(with context: SC_GEOSContext) throws -> SC_GEOSObject
 }
 
-final class GEOSObject {
-    let context: GEOSContext
+final class SC_GEOSObject {
+    let context: SC_GEOSContext
     let pointer: OpaquePointer
-    var parent: GEOSObject? {
+    var parent: SC_GEOSObject? {
         didSet {
             // make sure we're not mixing objects from different contexts
             precondition(parent == nil || parent?.context === context)
         }
     }
 
-    init(context: GEOSContext, pointer: OpaquePointer) {
+    init(context: SC_GEOSContext, pointer: OpaquePointer) {
         self.context = context
         self.pointer = pointer
     }
 
-    init(parent: GEOSObject, pointer: OpaquePointer) {
+    init(parent: SC_GEOSObject, pointer: OpaquePointer) {
         self.context = parent.context
         self.pointer = pointer
         self.parent = parent

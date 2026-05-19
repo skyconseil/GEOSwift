@@ -1,6 +1,6 @@
 import geos
 
-final class GEOSContext {
+final class SC_GEOSContext {
     let handle: GEOSContextHandle_t
     fileprivate(set) var errors = [String]()
 
@@ -22,6 +22,6 @@ private func handleError(message: UnsafePointer<Int8>?, userData: UnsafeMutableR
     guard let message = message, let userData = userData else {
         return
     }
-    let context: GEOSContext = Unmanaged.fromOpaque(userData).takeUnretainedValue()
+    let context: SC_GEOSContext = Unmanaged.fromOpaque(userData).takeUnretainedValue()
     context.errors.append(String(cString: message))
 }

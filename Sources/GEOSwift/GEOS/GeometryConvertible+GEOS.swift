@@ -5,7 +5,7 @@ public extension GeometryConvertible {
     // MARK: - Misc Functions
 
     func length() throws -> Double {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         var length: Double = 0
         // returns 0 on exception
@@ -16,7 +16,7 @@ public extension GeometryConvertible {
     }
 
     func distance(to geometry: GeometryConvertible) throws -> Double {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         var dist: Double = 0
@@ -28,7 +28,7 @@ public extension GeometryConvertible {
     }
 
     func hausdorffDistance(to geometry: GeometryConvertible) throws -> Double {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
 
@@ -49,7 +49,7 @@ public extension GeometryConvertible {
         to geometry: GeometryConvertible,
         densifyFraction: Double
     ) throws -> Double {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
 
@@ -68,7 +68,7 @@ public extension GeometryConvertible {
     }
 
     func area() throws -> Double {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         var area: Double = 0
         // returns 0 on exception
@@ -79,7 +79,7 @@ public extension GeometryConvertible {
     }
 
     func nearestPoints(with geometry: GeometryConvertible) throws -> [Point] {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         guard let coordSeq = GEOSNearestPoints_r(
@@ -101,7 +101,7 @@ public extension GeometryConvertible {
     internal typealias UnaryPredicate = (GEOSContextHandle_t, OpaquePointer) -> Int8
 
     internal func evaluateUnaryPredicate(_ predicate: UnaryPredicate) throws -> Bool {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         // returns 2 on exception, 1 on true, 0 on false
         let result = predicate(context.handle, geosObject.pointer)
@@ -124,7 +124,7 @@ public extension GeometryConvertible {
     }
 
     func isValidReason() throws -> String {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         guard let cString = GEOSisValidReason_r(context.handle, geosObject.pointer) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
@@ -134,7 +134,7 @@ public extension GeometryConvertible {
     }
 
     func isValidDetail(allowSelfTouchingRingFormingHole: Bool = false) throws -> IsValidDetailResult {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let flags: Int32 = allowSelfTouchingRingFormingHole
             ? Int32(GEOSVALID_ALLOW_SELFTOUCHING_RING_FORMING_HOLE.rawValue)
@@ -157,7 +157,7 @@ public extension GeometryConvertible {
                 return String(cString: reason)
             }
             let location = try optionalLocation.map { (location) -> Geometry in
-                let locationGEOSObject = GEOSObject(context: context, pointer: location)
+                let locationGEOSObject = SC_GEOSObject(context: context, pointer: location)
                 return try Geometry(geosObject: locationGEOSObject)
             }
             return .invalid(reason: reason, location: location)
@@ -174,7 +174,7 @@ public extension GeometryConvertible {
         _ predicate: BinaryPredicate,
         with geometry: GeometryConvertible
     ) throws -> Bool {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         // returns 2 on exception, 1 on true, 0 on false
@@ -227,17 +227,17 @@ public extension GeometryConvertible {
 
     // MARK: - Prepared Geometry
 
-    func makePrepared() throws -> PreparedGeometry {
-        let context = try GEOSContext()
+    func makePrepared() throws -> SC_PreparedGeometry {
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
-        return try PreparedGeometry(context: context, base: geosObject)
+        return try SC_PreparedGeometry(context: context, base: geosObject)
     }
 
     // MARK: - Dimensionally Extended 9 Intersection Model Functions
 
     /// Parameter mask: A DE9-IM mask pattern
     func relate(_ geometry: GeometryConvertible, mask: String) throws -> Bool {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         // returns 2 on exception, 1 on true, 0 on false
@@ -251,7 +251,7 @@ public extension GeometryConvertible {
     }
 
     func relate(_ geometry: GeometryConvertible) throws -> String {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         guard let cString = GEOSRelate_r(context.handle, geosObject.pointer, otherGeosObject.pointer) else {
@@ -267,12 +267,12 @@ public extension GeometryConvertible {
 
     internal func performUnaryTopologyOperation<T>(_ operation: UnaryOperation) throws -> T
         where T: GEOSObjectInitializable {
-            let context = try GEOSContext()
+            let context = try SC_GEOSContext()
             let geosObject = try geometry.geosObject(with: context)
             guard let pointer = operation(context.handle, geosObject.pointer) else {
                 throw GEOSError.libraryError(errorMessages: context.errors)
             }
-            return try T(geosObject: GEOSObject(context: context, pointer: pointer))
+            return try T(geosObject: SC_GEOSObject(context: context, pointer: pointer))
     }
 
     private typealias BinaryOperation = (GEOSContextHandle_t, OpaquePointer, OpaquePointer) -> OpaquePointer?
@@ -281,13 +281,13 @@ public extension GeometryConvertible {
         _ operation: BinaryOperation,
         geometry: GeometryConvertible
     ) throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         guard let pointer = operation(context.handle, geosObject.pointer, otherGeosObject.pointer) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try Geometry(geosObject: GEOSObject(context: context, pointer: pointer))
+        return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: pointer))
     }
 
     func envelope() throws -> Envelope {
@@ -327,9 +327,9 @@ public extension GeometryConvertible {
     }
 
     func makeValid(method: MakeValidMethod) throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
-        let params = MakeValidParams(context: context, method: method)
+        let params = SC_MakeValidParams(context: context, method: method)
         guard let pointer = GEOSMakeValidWithParams_r(
             context.handle,
             geosObject.pointer,
@@ -337,11 +337,11 @@ public extension GeometryConvertible {
         ) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try Geometry(geosObject: GEOSObject(context: context, pointer: pointer))
+        return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: pointer))
     }
 
     func normalized() throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         // GEOSNormalize_r returns -1 on exception
         guard GEOSNormalize_r(context.handle, geosObject.pointer) != -1 else {
@@ -355,7 +355,7 @@ public extension GeometryConvertible {
     }
 
     func concaveHull(withRatio ratio: Double, allowHoles: Bool) throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         guard let resultPointer = GEOSConcaveHull_r(
             context.handle,
@@ -365,7 +365,7 @@ public extension GeometryConvertible {
         ) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try Geometry(geosObject: GEOSObject(context: context, pointer: resultPointer))
+        return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: resultPointer))
     }
 
     func minimumRotatedRectangle() throws -> Geometry {
@@ -413,7 +413,7 @@ public extension GeometryConvertible {
     }
 
     func minimumBoundingCircle() throws -> Circle {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         var radius: Double = 0
         var optionalCenterPointer: OpaquePointer?
@@ -431,7 +431,7 @@ public extension GeometryConvertible {
         guard let centerPointer = optionalCenterPointer else {
             throw GEOSError.noMinimumBoundingCircle
         }
-        let center = try Point(geosObject: GEOSObject(context: context, pointer: centerPointer))
+        let center = try Point(geosObject: SC_GEOSObject(context: context, pointer: centerPointer))
         return Circle(center: center, radius: radius)
     }
 
@@ -450,7 +450,7 @@ public extension GeometryConvertible {
     // MARK: - Buffer Functions
 
     func buffer(by width: Double) throws -> Geometry? {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         // the last parameter in GEOSBuffer_r is called `quadsegs` and in other places in GEOS, it defaults to
         // 8, which seems to produce an "expected" result. See https://github.com/GEOSwift/GEOSwift/issues/216
@@ -460,7 +460,7 @@ public extension GeometryConvertible {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
         do {
-            return try Geometry(geosObject: GEOSObject(context: context, pointer: resultPointer))
+            return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: resultPointer))
         } catch GEOSwiftError.tooFewPoints {
             return nil
         } catch {
@@ -475,7 +475,7 @@ public extension GeometryConvertible {
         joinStyle: BufferJoinStyle = .round,
         mitreLimit: Double = 5.0
     ) throws -> Geometry? {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
 
         guard let resultPointer = GEOSBufferWithStyle_r(
@@ -490,7 +490,7 @@ public extension GeometryConvertible {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
         do {
-            return try Geometry(geosObject: GEOSObject(context: context, pointer: resultPointer))
+            return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: resultPointer))
         } catch GEOSwiftError.tooFewPoints {
             return nil
         } catch {
@@ -504,7 +504,7 @@ public extension GeometryConvertible {
         joinStyle: BufferJoinStyle = .bevel,
         mitreLimit: Double = 5.0
     ) throws -> Geometry? {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
 
         guard let resultPointer = GEOSOffsetCurve_r(
@@ -518,7 +518,7 @@ public extension GeometryConvertible {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
         do {
-            return try Geometry(geosObject: GEOSObject(context: context, pointer: resultPointer))
+            return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: resultPointer))
         } catch GEOSwiftError.tooFewPoints {
             return nil
         } catch {
@@ -529,18 +529,18 @@ public extension GeometryConvertible {
     // MARK: - Simplify Functions
 
     func simplify(withTolerance tolerance: Double) throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try geometry.geosObject(with: context)
         guard let resultPointer = GEOSSimplify_r(context.handle, geosObject.pointer, tolerance) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try Geometry(geosObject: GEOSObject(context: context, pointer: resultPointer))
+        return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: resultPointer))
     }
 
     // MARK: - Snapping
 
     func snap(to geometry: GeometryConvertible, tolerance: Double) throws -> Geometry {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObject = try self.geometry.geosObject(with: context)
         let otherGeosObject = try geometry.geometry.geosObject(with: context)
         guard let pointer = GEOSSnap_r(
@@ -551,13 +551,13 @@ public extension GeometryConvertible {
         ) else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try Geometry(geosObject: GEOSObject(context: context, pointer: pointer))
+        return try Geometry(geosObject: SC_GEOSObject(context: context, pointer: pointer))
     }
 }
 
 public extension Collection where Element: GeometryConvertible {
     func polygonize() throws -> GeometryCollection {
-        let context = try GEOSContext()
+        let context = try SC_GEOSContext()
         let geosObjects = try map { try $0.geometry.geosObject(with: context) }
         let pointer = withExtendedLifetime(geosObjects) { geosObjects in
             GEOSPolygonize_r(context.handle, geosObjects.map { $0.pointer }, UInt32(geosObjects.count))
@@ -565,7 +565,7 @@ public extension Collection where Element: GeometryConvertible {
         guard let pointer else {
             throw GEOSError.libraryError(errorMessages: context.errors)
         }
-        return try GeometryCollection(geosObject: GEOSObject(context: context, pointer: pointer))
+        return try GeometryCollection(geosObject: SC_GEOSObject(context: context, pointer: pointer))
     }
 }
 
@@ -631,11 +631,11 @@ public enum MakeValidMethod {
     }
 }
 
-private class MakeValidParams {
-    let context: GEOSContext
+private class SC_MakeValidParams {
+    let context: SC_GEOSContext
     let pointer: OpaquePointer
 
-    init(context: GEOSContext, method: MakeValidMethod) {
+    init(context: SC_GEOSContext, method: MakeValidMethod) {
         self.context = context
         self.pointer = GEOSMakeValidParams_create_r(context.handle)
         assert(GEOSMakeValidParams_setMethod_r(context.handle, pointer, method.geosMethod) == 1)
